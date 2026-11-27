@@ -15,6 +15,18 @@
 
 ---
 
+## 📱 目标设备与适配环境
+
+| 项目 | 实测规格 / 版本 |
+|---|---|
+| **目标机型** | **REDMI K Pad 2**（型号 `26048RP6AC`，代号 `yili`） |
+| **屏幕参数** | `3008 × 1880`（横屏）/ `1880 × 3008`（竖屏），`403 ppi` |
+| **系统版本** | `HyperOS 4.0.4.0.XAKCNXM.D02` · `Android 16`（SDK 36）· 内核 `6.12.69-android16` |
+| **Root 环境** | `SukiSU v3.0.0 (LKM)`（无 Xposed 依赖） |
+| **联动模块** | 推荐搭配 [kpad-ipados-grid](https://github.com/MakeHyperLikeIos/kpad-ipados-grid)（桌面标签 `12.0 dp / w600 Semibold` 将直接命中本模块的苹方 Semibold 与 SF Pro Text） |
+
+---
+
 ## ✨ 已实现功能
 
 ### 1. 中英混排双字体精确配对
