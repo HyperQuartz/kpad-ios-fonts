@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fonts-modification version="1">
+    <family customizationType="new-locale-family" operation="prepend" lang="en">
+        <font supportedAxes="wght" postScriptName="SFPro-Regular">MiSansVF_Overlay.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="zh-Hans">
+        <font weight="300" style="normal" postScriptName="MiSansVF">MiSansLaoVF.ttf</font>
+        <font weight="400" style="normal" postScriptName="MiSansVF">MiSansLatinVF.ttf</font>
+        <font weight="500" style="normal" postScriptName="MiSansVF">AndroidClock.ttf</font>
+        <font weight="600" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+        <font weight="700" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+        <font weight="900" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Arab">
+        <font supportedAxes="wght" postScriptName="MiSansArabicVF">MiSansArabicVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Beng">
+        <font supportedAxes="wght" postScriptName="MiSansBengaliVF">MiSansBengaliVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Deva">
+        <font supportedAxes="wght" postScriptName="MiSansDevanagariVF">MiSansDevanagariVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Gujr">
+        <font supportedAxes="wght" postScriptName="MiSansGujaratiVF">MiSansGujaratiVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Guru">
+        <font supportedAxes="wght" postScriptName="MiSansGurmukhiVF">MiSansGurmukhiVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="ja">
+        <font supportedAxes="wght" postScriptName="MiSansJapaneseVF">MiSansJapaneseVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Knda">
+        <font supportedAxes="wght" postScriptName="MiSansKannadaVF">MiSansKannadaVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Khmr">
+        <font supportedAxes="wght" postScriptName="MiSansKhmerVF">MiSansKhmerVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="ko">
+        <font supportedAxes="wght" postScriptName="MiSansKoreanVF">MiSansKoreanVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Laoo">
+        <font postScriptName="MiSansLaoVF">MiSansLaoVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Mlym">
+        <font supportedAxes="wght" postScriptName="MiSansMalayalamVF">MiSansMalayalamVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Mymr">
+        <font supportedAxes="wght" postScriptName="MiSansMyanmarVF">MiSansMyanmarVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Orya">
+        <font supportedAxes="wght" postScriptName="MiSansOdiaVF">MiSansOdiaVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Taml">
+        <font supportedAxes="wght" postScriptName="MiSansTamilVF">MiSansTamilVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="zh-Hant">
+        <font supportedAxes="wght" postScriptName="MisansTCVF">MiSansTCVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Telu">
+        <font supportedAxes="wght" postScriptName="MiSansTeluguVF">MiSansTeluguVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Thai">
+        <font supportedAxes="wght" postScriptName="MiSansThaiVF">MiSansThaiVF.ttf</font>
+    </family>
+    <family customizationType="new-locale-family" operation="prepend" lang="und-Tibt">
+        <font supportedAxes="wght" postScriptName="MiSansTibetanVF">MiSansTibetanVF.ttf</font>
+    </family>
+</fonts-modification>

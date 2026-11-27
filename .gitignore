@@ -1,0 +1,11 @@
+.venv/
+.mimosa/
+build/
+dist/
+src/
+backup-*/
+*.ttf
+*.ttc
+*.zip
+*.apk
+scripts/repair_launcher_layout.py

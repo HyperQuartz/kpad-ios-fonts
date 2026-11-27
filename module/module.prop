@@ -1,0 +1,6 @@
+id=kpad_ios_fonts
+name=KPad iPadOS Fonts
+version=v1.0.0
+versionCode=100
+author=local
+description=SF Pro Text VF (Latin) + classic PingFang SC (4 static weights) for HyperOS 4 / Android 16. All changes are systemless bind mounts from /data; disable the module and reboot to restore MiSans.
