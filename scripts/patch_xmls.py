@@ -1,48 +1,57 @@
 #!/usr/bin/env python3
-"""Patch HyperOS 4 font XMLs to use SF Pro Text VF + classic PingFang SC (4 static weights)."""
+"""Patch HyperOS 4 font XMLs to use SF Pro Text VF (wght,wdth) + PingFang SC (7 static weights 200-900)."""
 from pathlib import Path
+import shutil
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKUP_XML = ROOT / "backup-20261124-172403" / "xml"
 BUILD_ETC = ROOT / "build" / "etc"
+TRACKED_ETC = ROOT / "etc"
 
-SF_FILE = "MiSansVF_Overlay.ttf"
+SF_FILE = "SFProText-VF.ttf"
 SF_PS = "SFPro-Regular"
 PF_PS = "MiSansVF"
 
-# Classic PingFang SC static slots.  The fonts are renamed internally to MiSans
-# so Flutter/Skia's matchFamilyStyle("MiSans") actually finds them.
+# Dedicated PingFang SC static filenames mounted via /product/fonts overlayfs
+# (zero hijacking of MiSansLaoVF.ttf / AndroidClock.ttf / RobotoStatic-Regular.ttf).
 PF_STATIC = [
-    ("300", PF_PS, "MiSansLaoVF.ttf"),
-    ("400", PF_PS, "MiSansLatinVF.ttf"),
-    ("500", PF_PS, "AndroidClock.ttf"),
-    ("600", PF_PS, "RobotoStatic-Regular.ttf"),
-    ("700", PF_PS, "RobotoStatic-Regular.ttf"),
-    ("900", PF_PS, "RobotoStatic-Regular.ttf"),
+    ("200", PF_PS, "PingFangSC-Thin.ttf"),
+    ("300", PF_PS, "PingFangSC-Light.ttf"),
+    ("400", PF_PS, "PingFangSC-Regular.ttf"),
+    ("500", PF_PS, "PingFangSC-Medium.ttf"),
+    ("600", PF_PS, "PingFangSC-Semibold.ttf"),
+    ("700", PF_PS, "PingFangSC-Bold.ttf"),
+    ("900", PF_PS, "PingFangSC-Heavy.ttf"),
 ]
 PF_SLOTS = {slot for _, _, slot in PF_STATIC}
 
-# Real families for the names the MiuiHome Flutter AOT requests.  The stock XML
-# only has <alias> entries for these; Skia ignores aliases and falls back to Noto.
+# Real families for all 10 stock mipro-* aliases. The stock XML only has <alias>
+# entries for these; Skia ignores aliases and falls back to Noto.
 LABEL_FAMILIES = [
-    ("mipro-regular", "400", "MiSansLatinVF.ttf"),
-    ("mipro-medium", "500", "AndroidClock.ttf"),
-    ("mipro-demibold", "600", "RobotoStatic-Regular.ttf"),
-    ("mipro-semibold", "600", "RobotoStatic-Regular.ttf"),
+    ("mipro-thin", "200", "PingFangSC-Thin.ttf"),
+    ("mipro-extralight", "200", "PingFangSC-Thin.ttf"),
+    ("mipro-light", "300", "PingFangSC-Light.ttf"),
+    ("mipro-normal", "400", "PingFangSC-Regular.ttf"),
+    ("mipro-regular", "400", "PingFangSC-Regular.ttf"),
+    ("mipro-medium", "500", "PingFangSC-Medium.ttf"),
+    ("mipro-demibold", "600", "PingFangSC-Semibold.ttf"),
+    ("mipro-semibold", "600", "PingFangSC-Semibold.ttf"),
+    ("mipro-bold", "700", "PingFangSC-Bold.ttf"),
+    ("mipro-heavy", "900", "PingFangSC-Heavy.ttf"),
 ]
 
 
-def set_vf(font, filename, ps):
+def set_vf(font, filename, ps, keep_wdth=False):
     font.text = filename
     font.set("postScriptName", ps)
-    font.set("supportedAxes", "wght")
+    font.set("supportedAxes", "wght,wdth" if keep_wdth else "wght")
     font.attrib.pop("index", None)
 
 
-def replace_in_family(family, filename, ps):
+def replace_in_family(family, filename, ps, keep_wdth=False):
     for font in family.findall("font"):
-        set_vf(font, filename, ps)
+        set_vf(font, filename, ps, keep_wdth=keep_wdth)
 
 
 def global_replace(root, old, new, ps):
@@ -147,25 +156,33 @@ def ensure_label_families(root):
 
 
 def normalize_axes(root):
-    """Standard 100-900 VF axes for SF Pro; static PingFang slots carry no axes."""
+    """Standard 100-900 VF axes for SF Pro (keeping wght,wdth and stripping unsupported axes); static PingFang has no axes."""
     for family in root.findall("family"):
+        is_condensed = (family.get("name") or "") == "sans-serif-condensed"
         for font in family.findall("font"):
             filename = (font.text or "").strip()
             weight = font.get("weight")
             if filename == SF_FILE:
-                if not weight:
-                    continue
-                try:
-                    value = int(weight)
-                except ValueError:
-                    continue
-                axes = [axis for axis in font.findall("axis") if axis.get("tag") == "wght"]
-                if axes:
-                    for axis in axes:
-                        axis.set("stylevalue", str(value))
-                else:
-                    ET.SubElement(font, "axis", {"tag": "wght", "stylevalue": str(value)})
-                font.set("supportedAxes", "wght")
+                font.set("supportedAxes", "wght,wdth")
+                for axis in list(font.findall("axis")):
+                    if axis.get("tag") not in {"wght", "wdth"}:
+                        font.remove(axis)
+                if weight:
+                    try:
+                        value = int(weight)
+                    except ValueError:
+                        value = None
+                    if value is not None:
+                        axes = [axis for axis in font.findall("axis") if axis.get("tag") == "wght"]
+                        if axes:
+                            for axis in axes:
+                                axis.set("stylevalue", str(value))
+                        else:
+                            ET.SubElement(font, "axis", {"tag": "wght", "stylevalue": str(value)})
+                if is_condensed:
+                    has_wdth = any(a.get("tag") == "wdth" for a in font.findall("axis"))
+                    if not has_wdth:
+                        ET.SubElement(font, "axis", {"tag": "wdth", "stylevalue": "75"})
             elif filename in PF_SLOTS:
                 font.attrib.pop("supportedAxes", None)
                 for axis in list(font.findall("axis")):
@@ -185,7 +202,7 @@ def patch_hyper(root):
         replace_in_family(sans, SF_FILE, SF_PS)
     condensed = find_family(root, name="sans-serif-condensed")
     if condensed is not None:
-        replace_in_family(condensed, SF_FILE, SF_PS)
+        replace_in_family(condensed, SF_FILE, SF_PS, keep_wdth=True)
     zh = first_zh_hans(root, only_with_file=SF_FILE)
     if zh is None:
         raise SystemExit("hyper: no MiSans zh-Hans family found")
@@ -204,7 +221,7 @@ def patch_miui(root):
         replace_in_family(sans, SF_FILE, SF_PS)
     condensed = find_family(root, name="sans-serif-condensed")
     if condensed is not None:
-        replace_in_family(condensed, SF_FILE, SF_PS)
+        replace_in_family(condensed, SF_FILE, SF_PS, keep_wdth=True)
     before = first_zh_hans(root)
     if before is None:
         raise SystemExit("miui: no zh-Hans family found")
@@ -236,12 +253,30 @@ def patch_variable_config(root):
                 value = int(weight)
             except ValueError:
                 value = 400
-            if value >= 700:
-                slot, ps = "RobotoStatic-Regular.ttf", PF_PS
+            if value <= 250:
+                slot = "PingFangSC-Thin.ttf"
+            elif value <= 350:
+                slot = "PingFangSC-Light.ttf"
+            elif value <= 450:
+                slot = "PingFangSC-Regular.ttf"
+            elif value <= 550:
+                slot = "PingFangSC-Medium.ttf"
+            elif value <= 650:
+                slot = "PingFangSC-Semibold.ttf"
+            elif value <= 750:
+                slot = "PingFangSC-Bold.ttf"
             else:
-                slot, ps = "MiSansLatinVF.ttf", PF_PS
+                slot = "PingFangSC-Heavy.ttf"
             font.text = slot
-            font.set("postScriptName", ps)
+            font.set("postScriptName", PF_PS)
+            font.attrib.pop("supportedAxes", None)
+            for axis in list(font.findall("axis")):
+                font.remove(axis)
+    miuiex_light = find_family(root, name="miuiex-light")
+    if miuiex_light is not None:
+        for font in miuiex_light.findall("font"):
+            font.text = "PingFangSC-Light.ttf"
+            font.set("postScriptName", PF_PS)
             font.attrib.pop("supportedAxes", None)
             for axis in list(font.findall("axis")):
                 font.remove(axis)
@@ -262,6 +297,7 @@ def finish(tree, src, dst):
 
 def run():
     BUILD_ETC.mkdir(parents=True, exist_ok=True)
+    TRACKED_ETC.mkdir(parents=True, exist_ok=True)
     jobs = [
         ("hyper_fonts.xml", patch_hyper),
         ("hyper_font_fallback.xml", patch_hyper),
@@ -273,7 +309,9 @@ def run():
     for name, fn in jobs:
         t = ET.parse(BACKUP_XML / name)
         fn(t.getroot())
-        finish(t, name, BUILD_ETC / name)
+        dst = BUILD_ETC / name
+        finish(t, name, dst)
+        shutil.copy2(dst, TRACKED_ETC / name)
 
 
 if __name__ == "__main__":

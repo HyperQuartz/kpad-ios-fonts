@@ -15,8 +15,9 @@ FONTS = [
 
 
 def repair(weight_name, weight_class):
-    src = f"{SRC}/PingFangSC-{weight_name}.ttf"
-    dst = f"{OUT}/PingFangSC-{weight_name}.ttf"
+    OUT.mkdir(parents=True, exist_ok=True)
+    src = SRC / f"PingFangSC-{weight_name}.ttf"
+    dst = OUT / f"PingFangSC-{weight_name}.ttf"
     font = TTFont(src)
     ps = "MiSansVF"
     family = "MiSans"
@@ -35,8 +36,9 @@ def repair(weight_name, weight_class):
         for platform_id, plat_enc_id, lang_id in records:
             name.setName(value, name_id, platform_id, plat_enc_id, lang_id)
     font["OS/2"].usWeightClass = weight_class
-    # Clear bold/italic flags; keep the regular bit set for all four faces.
+    # Clear bold/italic flags; keep the regular bit set for all four 300..600 faces.
     font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x21) | 0x40
+    font["head"].macStyle = font["head"].macStyle & ~0x03
     font.save(dst)
     font.close()
     with TTFont(dst, lazy=True) as check:

@@ -48,22 +48,62 @@ def rename_sfpro(font):
             name.setName(value, name_id, platform_id, plat_enc_id, lang_id)
 
 
-def main():
-    # PingFang UI SC: pin wdth=100, keep wght.
-    pf_src = os.path.join(SRC, "pingfang", "PingFangUI.ttc")
-    pf = TTFont(pf_src, fontNumber=0)
-    describe(pf, "PingFangUI face 0 before")
-    pf = instantiateVariableFont(pf, {"wdth": 100, "wght": (100, 400, 900)}, inplace=False)
-    describe(pf, "PingFangUI face 0 after")
-    pf_out = os.path.join(OUT, "PingFangUISC-VF.ttf")
-    pf.save(pf_out)
-    print("saved", pf_out, os.path.getsize(pf_out), sha256(pf_out))
+def set_pingfang_metadata(font, subfamily, weight_class, is_bold):
+    """Apply MiSans family/PS metadata and accurate OS/2 + head flags for Flutter/Skia."""
+    family = "MiSans"
+    ps = "MiSansVF"
+    values = {
+        1: family,
+        2: subfamily,
+        3: f"{family} {subfamily};1.000",
+        4: f"{family} {subfamily}",
+        6: ps,
+        16: family,
+        17: subfamily,
+    }
+    name = font["name"]
+    records = [(r.platformID, r.platEncID, r.langID) for r in name.names]
+    for name_id, value in values.items():
+        for platform_id, plat_enc_id, lang_id in records:
+            name.setName(value, name_id, platform_id, plat_enc_id, lang_id)
 
-    # SF Pro: pin wdth=100 and opsz=17 (Text), keep wght.
+    font["OS/2"].usWeightClass = weight_class
+    fs = font["OS/2"].fsSelection
+    mac = font["head"].macStyle
+    if is_bold:
+        # Bit 5 = BOLD (0x20), clear REGULAR (0x40) and ITALIC (0x01)
+        font["OS/2"].fsSelection = (fs & ~0x41) | 0x20
+        font["head"].macStyle = (mac & ~0x02) | 0x01
+    else:
+        # Bit 6 = REGULAR (0x40), clear BOLD (0x20) and ITALIC (0x01)
+        font["OS/2"].fsSelection = (fs & ~0x21) | 0x40
+        font["head"].macStyle = mac & ~0x03
+
+
+def main():
+    # PingFang UI SC static weights missing from Classic PingFang (200 Thin, 700 Bold, 850 Heavy).
+    pf_src = os.path.join(SRC, "pingfang", "PingFangUI.ttc")
+    extra_weights = [
+        ("Thin", 200.0, 200, False),
+        ("Bold", 700.0, 700, True),
+        ("Heavy", 850.0, 900, True),
+    ]
+    for sub, wght_val, weight_cls, is_bold in extra_weights:
+        pf = TTFont(pf_src, fontNumber=0)
+        inst = instantiateVariableFont(pf, {"wdth": 100, "wght": wght_val}, inplace=False)
+        set_pingfang_metadata(inst, sub, weight_cls, is_bold)
+        describe(inst, f"PingFangSC-{sub}")
+        pf_out = os.path.join(OUT, f"PingFangSC-{sub}.ttf")
+        inst.save(pf_out)
+        inst.close()
+        pf.close()
+        print("saved", pf_out, os.path.getsize(pf_out), sha256(pf_out))
+
+    # SF Pro: pin opsz=17 (Text), keep BOTH wght (1..1000) and wdth (30..150) for condensed!
     sf_src = os.path.join(SRC, "sfpro", "SF-Pro.ttf")
     sf = TTFont(sf_src)
     describe(sf, "SF Pro before")
-    sf = instantiateVariableFont(sf, {"wdth": 100, "opsz": 17}, inplace=False)
+    sf = instantiateVariableFont(sf, {"opsz": 17}, inplace=False)
     describe(sf, "SF Pro after")
     rename_sfpro(sf)
     describe(sf, "SF Pro renamed")

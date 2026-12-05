@@ -4,11 +4,11 @@
 
 **REDMI K Pad 2（HyperOS 4 / Android 16）iPadOS 系统级字体改造模块**
 
-西文与数字采用 **SF Pro Text VF**，中文采用 **经典苹方 SC**（4 静态字重），全量通过 Systemless `bind mount` 注入，原生适配 Android 视图、WebView 与 HyperOS 桌面（Flutter/Skia）。
+西文与数字采用 **SF Pro Text VF**（保留 `wght` + `wdth`），中文采用 **苹方 SC**（`200–900` 全 7 档字重），通过 `tmpfs` Magic Mount 无劫持注入 `/product/fonts`，原生适配 Android 视图、WebView 与 HyperOS 桌面（Flutter/Skia）。
 
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 ![Platform](https://img.shields.io/badge/HyperOS-4%20(Android%2016)-orange)
-![Mount](https://img.shields.io/badge/Systemless-bind%20mount-green)
+![Mount](https://img.shields.io/badge/Systemless-tmpfs%20magic--mount-green)
 ![Root](https://img.shields.io/badge/Root-SukiSU%20%2F%20KernelSU-lightgrey)
 
 </div>
@@ -30,18 +30,18 @@
 ## ✨ 已实现功能
 
 ### 1. 中英混排双字体精确配对
-- **西文 & 数字**：使用从可变字体提取并固定轴值的 **SF Pro Text VF**（`wdth=100, opsz=17`，保留 `wght` 字重轴），覆盖 `sans-serif`、`sans-serif-condensed` 等西文主字体族。
-- **中文（简体）**：使用 **经典苹方 SC** 四个独立静态字重，提供清晰干净的笔画层次：
-  - `Light (300)` · `Regular (400)` · `Medium (500)` · `Semibold (600)`
+- **西文 & 数字**：使用从可变字体提取的 **SF Pro Text VF**（固定 `opsz=17`，同时保留 `wght` 字重轴与 `wdth` 字宽轴），覆盖 `sans-serif`、`sans-serif-condensed` 等西文主字体族（保留 `sans-serif-condensed` 的 `wdth` 压缩轴）。
+- **中文（简体）**：使用 **苹方 SC** 全 7 档静态字重（`200–900`），并统一校准 `OS/2.fsSelection` 与 `head.macStyle`：
+  - `Thin (200)` · `Light (300)` · `Regular (400)` · `Medium (500)` · `Semibold (600)` · `Bold (700)` · `Heavy (900)`
 
 ### 2. 彻底解决 Flutter / Skia（HyperOS 桌面与 MIUIX）回退问题
 HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 及 `mipro-*`，普通换字体模块常在桌面失效。本项目实现了完整穿透：
-- **字体元数据重命名**：用 `fontTools` 统一改写内部 `name` 表（`Family=MiSans`、`PostScript=MiSansVF`）与 `OS/2` 字重标志位，使 Flutter 引擎准确命中。
-- **真实 `<family>` 补齐**：修补 `hyper_fonts.xml`、`miui_fonts.xml` 等 6 份系统配置，将原先仅作为 `<alias>` 的 `MiSans`、`mipro-regular`、`mipro-medium`、`mipro-demibold`、`mipro-semibold` 全部补齐为真实 `<family>`，避免 Skia 回退到 Noto Sans。
+- **字体元数据重命名**：用 `fontTools` 统一改写内部 `name` 表（`Family=MiSans`、`PostScript=MiSansVF`）与 `OS/2` / `head` 字重标志位，使 Flutter 引擎准确命中。
+- **真实 `<family>` 补齐**：修补 `hyper_fonts.xml`、`miui_fonts.xml` 等 6 份系统配置，将 `MiSans`、`mipro-regular`、`mipro-medium`、`mipro-demibold`、`mipro-semibold`、`mipro-bold` 与 `miuiex` 字重全部补齐为真实 `<family>`，避免 Skia 回退到 Noto Sans。
 
-### 3. 全量 Systemless 挂载与无损还原
-- **不改系统分区**：通过 `post-fs-data.sh` 将字体和 XML 复制到 `/data/fonts_public/`，使用 `mount --bind` 接管 `/product/fonts/`、`/system/fonts/`、`/system_ext/etc/` 与 `/product/etc/`。
-- **冷门安全槽位复用**：仅占用系统中实际未被引用的字体槽位，不破坏其它语种回退。
+### 3. 零槽位劫持与 Systemless 挂载
+- **不改系统分区**：通过 `post-fs-data.sh` 使用 `tmpfs` Magic Mount 接管 `/product/fonts/`（避免 `/data` fscrypt 下 `overlayfs` 报 `EINVAL`），并将修补后的 XML 挂载到 `/system_ext/etc/` 与 `/product/etc/`。
+- **零冷门槽位劫持**：`v1.2.0` 起直接使用独立文件名 `PingFangSC-*.ttf` 与 `SFProText-VF.ttf`，不再借用 `MiSansLaoVF.ttf`、`AndroidClock.ttf` 或 `RobotoStatic-Regular.ttf` 等系统槽位。
 - **一键无痕卸载**：禁用或卸载模块并重启后，`uninstall.sh` 自动清理暂存区并恢复 `/data/system/fonts/theme_webview/` 主题软链，系统完整还原为原厂 MiSans。
 
 ### 4. WebView 与主题链兼容
@@ -52,16 +52,16 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 
 ## 📦 安装使用
 
-前往 [Releases (v1.0.0)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v1.0.0) 下载 `kpad-ios-fonts-v1.0.0.zip` 与 `install.sh`：
+前往 [Releases (v1.2.0)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v1.2.0) 下载 `kpad-ios-fonts-v1.2.0.zip` 与 `install.sh`：
 
 - **方式一：电脑端一键刷入**（需连接 `adb` 且已授权 Root）
   ```bash
   bash install.sh
   ```
 - **方式二：手机端直接刷入**
-  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v1.0.0.zip` 并重启，或命令行执行：
+  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v1.2.0.zip` 并重启，或命令行执行：
   ```sh
-  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v1.0.0.zip
+  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v1.2.0.zip
   reboot
   ```
 
@@ -105,4 +105,4 @@ testweb/test.html    WebView 300–700 字重渲染验证页面
    python scripts/patch_xmls.py
    python scripts/build_zip.py
    ```
-   输出产物位于 `dist/kpad-ios-fonts-v1.0.0.zip`。
+   输出产物位于 `dist/kpad-ios-fonts-v1.2.0.zip`。

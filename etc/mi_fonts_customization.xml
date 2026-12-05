@@ -296,11 +296,11 @@
         </font>
     </family>
     <family customizationType="new-named-family" name="miuiex">
-        <font weight="400" style="normal" postScriptName="MiSansVF">MiSansLatinVF.ttf</font>
-        <font weight="700" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+        <font weight="400" style="normal" postScriptName="MiSansVF">PingFangSC-Regular.ttf</font>
+        <font weight="700" style="normal" postScriptName="MiSansVF">PingFangSC-Bold.ttf</font>
     </family>
     <family customizationType="new-named-family" name="miuiex-light">
-        <font weight="300" style="normal" postScriptName="MIUIEX-Light">MiuiEx-Light.ttf</font>
+        <font weight="300" style="normal" postScriptName="MiSansVF">PingFangSC-Light.ttf</font>
     </family>
     <family customizationType="new-named-family" name="miclock-neue-matic-compressed-black">
         <font weight="900" style="normal" postScriptName="Neumatic Compressed">NeumaticCompressed.otf</font>
@@ -327,60 +327,61 @@
         <font weight="400" style="normal" postScriptName="MiSerif">MiSerif.ttf</font>
     </family>
     <family customizationType="new-named-family" name="misans-for-fallback">
-        <font weight="100" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="100" />
+        <font weight="100" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="100" />
         </font>
-        <font weight="200" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="200" />
+        <font weight="200" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="200" />
         </font>
-        <font weight="300" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="300" />
+        <font weight="300" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="300" />
         </font>
-        <font weight="350" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="350" />
+        <font weight="350" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="350" />
         </font>
-        <font weight="400" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="400" />
+        <font weight="400" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="400" />
         </font>
-        <font weight="500" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="500" />
+        <font weight="500" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="500" />
         </font>
-        <font weight="600" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="600" />
+        <font weight="600" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="600" />
         </font>
-        <font weight="700" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="700" />
+        <font weight="700" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="700" />
         </font>
-        <font weight="800" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="800" />
+        <font weight="800" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="800" />
         </font>
-        <font weight="900" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="900" />
+        <font weight="900" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="900" />
         </font>
-        <font weight="950" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="950" />
+        <font weight="950" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="950" />
         </font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="en">
-        <font weight="100" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="100" />
+        <font weight="100" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="100" />
         </font>
-        <font weight="200" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="200" />
+        <font weight="200" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="200" />
         </font>
-        <font weight="300" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="300" />
+        <font weight="300" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="300" />
         </font>
-        <font weight="350" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="350" />
+        <font weight="350" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="350" />
         </font>
-        <font weight="400" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="400" />
+        <font weight="400" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="400" />
         </font>
-        <font weight="500" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="500" />
+        <font weight="500" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="500" />
         </font>
-        <font weight="600" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="600" />
+        <font weight="600" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="600" />
         </font>
-        <font weight="700" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="700" />
+        <font weight="700" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="700" />
         </font>
-        <font weight="800" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="800" />
+        <font weight="800" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="800" />
         </font>
-        <font weight="900" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="900" />
+        <font weight="900" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="900" />
         </font>
-        <font weight="950" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght">MiSansVF_Overlay.ttf<axis tag="wght" stylevalue="950" />
+        <font weight="950" style="normal" postScriptName="SFPro-Regular" supportedAxes="wght,wdth">SFProText-VF.ttf<axis tag="wght" stylevalue="950" />
         </font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="zh-Hans">
-        <font weight="300" style="normal" postScriptName="MiSansVF">MiSansLaoVF.ttf</font>
-        <font weight="400" style="normal" postScriptName="MiSansVF">MiSansLatinVF.ttf</font>
-        <font weight="500" style="normal" postScriptName="MiSansVF">AndroidClock.ttf</font>
-        <font weight="600" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
-        <font weight="700" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
-        <font weight="900" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+        <font weight="200" style="normal" postScriptName="MiSansVF">PingFangSC-Thin.ttf</font>
+        <font weight="300" style="normal" postScriptName="MiSansVF">PingFangSC-Light.ttf</font>
+        <font weight="400" style="normal" postScriptName="MiSansVF">PingFangSC-Regular.ttf</font>
+        <font weight="500" style="normal" postScriptName="MiSansVF">PingFangSC-Medium.ttf</font>
+        <font weight="600" style="normal" postScriptName="MiSansVF">PingFangSC-Semibold.ttf</font>
+        <font weight="700" style="normal" postScriptName="MiSansVF">PingFangSC-Bold.ttf</font>
+        <font weight="900" style="normal" postScriptName="MiSansVF">PingFangSC-Heavy.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Arab">
         <font weight="100" style="normal" postScriptName="MiSansArabicUIVF">MiSansArabicVF.ttf
@@ -699,27 +700,38 @@
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Laoo">
         <font weight="100" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="150" />
+        </font>
         <font weight="200" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="200" />
+        </font>
         <font weight="300" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="250" />
+        </font>
         <font weight="350" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="305" />
+        </font>
         <font weight="400" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="330" />
+        </font>
         <font weight="500" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="380" />
+        </font>
         <font weight="600" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="450" />
+        </font>
         <font weight="700" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="450" />
+        </font>
         <font weight="800" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="520" />
+        </font>
         <font weight="900" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="630" />
+        </font>
         <font weight="950" style="normal" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf
-            </font>
+            <axis tag="wght" stylevalue="700" />
+        </font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Mlym">
         <font weight="100" style="normal" postScriptName="MiSansMalayalamVF">MiSansMalayalamVF.ttf

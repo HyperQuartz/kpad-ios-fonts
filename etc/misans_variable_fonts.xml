@@ -1,15 +1,16 @@
 <?xml version='1.0' encoding='utf-8'?>
 <fonts-modification version="1">
     <family customizationType="new-locale-family" operation="prepend" lang="en">
-        <font supportedAxes="wght" postScriptName="SFPro-Regular">MiSansVF_Overlay.ttf</font>
+        <font supportedAxes="wght,wdth" postScriptName="SFPro-Regular">SFProText-VF.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="zh-Hans">
-        <font weight="300" style="normal" postScriptName="MiSansVF">MiSansLaoVF.ttf</font>
-        <font weight="400" style="normal" postScriptName="MiSansVF">MiSansLatinVF.ttf</font>
-        <font weight="500" style="normal" postScriptName="MiSansVF">AndroidClock.ttf</font>
-        <font weight="600" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
-        <font weight="700" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
-        <font weight="900" style="normal" postScriptName="MiSansVF">RobotoStatic-Regular.ttf</font>
+        <font weight="200" style="normal" postScriptName="MiSansVF">PingFangSC-Thin.ttf</font>
+        <font weight="300" style="normal" postScriptName="MiSansVF">PingFangSC-Light.ttf</font>
+        <font weight="400" style="normal" postScriptName="MiSansVF">PingFangSC-Regular.ttf</font>
+        <font weight="500" style="normal" postScriptName="MiSansVF">PingFangSC-Medium.ttf</font>
+        <font weight="600" style="normal" postScriptName="MiSansVF">PingFangSC-Semibold.ttf</font>
+        <font weight="700" style="normal" postScriptName="MiSansVF">PingFangSC-Bold.ttf</font>
+        <font weight="900" style="normal" postScriptName="MiSansVF">PingFangSC-Heavy.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Arab">
         <font supportedAxes="wght" postScriptName="MiSansArabicVF">MiSansArabicVF.ttf</font>
@@ -39,7 +40,7 @@
         <font supportedAxes="wght" postScriptName="MiSansKoreanVF">MiSansKoreanVF.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Laoo">
-        <font postScriptName="MiSansLaoVF">MiSansLaoVF.ttf</font>
+        <font supportedAxes="wght" postScriptName="MiSansLaoVF">MiSansLaoVF.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="und-Mlym">
         <font supportedAxes="wght" postScriptName="MiSansMalayalamVF">MiSansMalayalamVF.ttf</font>
