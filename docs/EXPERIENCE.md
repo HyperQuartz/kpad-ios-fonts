@@ -633,3 +633,8 @@ KPAD_HYOS: report round=0 slots=0 cellshift=0/0
 - **修复 `build_zip.py` 打包同步**：打包前自动从 `build/etc/` 与 `build/fonts/` 同步到 `build/kpad_ios_fonts/files/`，并使用 `os.path.getsize()` 输出包体大小。
 - **清理 `build/` 冗余调试文件**：删除约 269 MB 未再使用的 `PingFangUISC-VF*.ttf`、旧调试截图 `screen_*.png`、旧 `launcherdb*` 副本与 `app_category` 目录；并已将 `v1.1`（`versionCode=2`）同步到设备 `/data/adb/modules/kpad_ios_fonts/`。
 
+## 19. v1.2.1 `/system/fonts` 符号链接镜像修复（2026-12-05）
+
+- **问题现象**：v1.2.0 仅在 `/product/fonts/` 下通过 `tmpfs` Magic Mount 挂载 `SFProText-VF.ttf` 与 7 个 `PingFangSC-*.ttf`，未同步在 `/system/fonts/` 建立指向 `/product/fonts/` 的符号链接；导致 `com.miui.home`（Flutter/Skia `SkFontMgr_Android`）按 `/system/fonts/` 查找字体时 `ENOENT`，桌面及抽屉图标标签全部不可见（`skia: primarytypefaceWeight -1.000000`）。
+- **根治方案**：在 `module/post-fs-data.sh` 中对 `/system/fonts/` 同步执行 `tmpfs` Magic Mount：保留原厂全部 206 个字体文件与 24 个符号链接（含 `MiSansVF.ttf -> /product/fonts/MiSansVF.ttf`），并补充 `SFProText-VF.ttf` 与 `PingFangSC-{Thin,Light,Regular,Medium,Semibold,Bold,Heavy}.ttf` 共 8 个指向 `/product/fonts/` 的符号链接；若 `/system/fonts/` 挂载失败则自动回滚 `/product/fonts/` 并保持原厂字体不变。
+

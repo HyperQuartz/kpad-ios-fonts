@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # iPadOS fonts for HyperOS 4: SF Pro Text VF (Latin, wght+wdth) + PingFang SC (7 static weights 200-900).
-# Uses read-only overlayfs on /product/fonts for zero slot-hijacking, with safe failure guard.
+# Uses tmpfs Magic Mount on /product/fonts and mirrors symlinks into /system/fonts for Skia/Flutter.
 MODDIR=${0%/*}
 PUB=/data/fonts_public
 OVL=$PUB/product_fonts
@@ -110,28 +110,42 @@ else
     echo "stage stamp matched; fast-boot"
 fi
 
+make_private() {
+    if [ -x /data/adb/ksu/bin/busybox ]; then
+        /data/adb/ksu/bin/busybox mount --make-private "$1"
+    else
+        mount --make-private "$1" 2>/dev/null || mount -o private "$1"
+    fi
+}
+
 MNT_OK=0
 MIRROR=/dev/.kpad_pf_orig
 if [ "$OVL_READY" -eq 1 ]; then
     rm -rf "$MIRROR" 2>/dev/null
     mkdir -p "$MIRROR"
     if mount --bind /product/fonts "$MIRROR"; then
-        if [ -x /data/adb/ksu/bin/busybox ]; then
-            /data/adb/ksu/bin/busybox mount --make-private "$MIRROR"
-        else
-            mount --make-private "$MIRROR" 2>/dev/null || mount -o private "$MIRROR"
-        fi
+        make_private "$MIRROR"
         priv_rc=$?
         if [ "$priv_rc" -eq 0 ] && mount -t tmpfs -o mode=0755,size=16m tmpfs /product/fonts; then
             chcon u:object_r:system_file:s0 /product/fonts 2>/dev/null
             for f in "$MIRROR"/*; do
-                [ -e "$f" ] || continue
+                [ -e "$f" ] || [ -L "$f" ] || continue
                 base=${f##*/}
                 [ "$base" = "MiSansVF.ttf" ] && continue
-                touch "/product/fonts/$base"
-                chmod 0644 "/product/fonts/$base"
-                chcon u:object_r:system_file:s0 "/product/fonts/$base" 2>/dev/null
-                mount --bind "$f" "/product/fonts/$base"
+                if [ -L "$f" ]; then
+                    ln -s "$(readlink "$f")" "/product/fonts/$base"
+                    chcon -h u:object_r:system_file:s0 "/product/fonts/$base" 2>/dev/null
+                elif [ -d "$f" ]; then
+                    mkdir -p "/product/fonts/$base"
+                    chmod 0755 "/product/fonts/$base"
+                    chcon u:object_r:system_file:s0 "/product/fonts/$base" 2>/dev/null
+                    mount --bind "$f" "/product/fonts/$base"
+                else
+                    touch "/product/fonts/$base"
+                    chmod 0644 "/product/fonts/$base"
+                    chcon u:object_r:system_file:s0 "/product/fonts/$base" 2>/dev/null
+                    mount --bind "$f" "/product/fonts/$base"
+                fi
             done
             for f in SFProText-VF.ttf MiSansVF.ttf PingFangSC-Thin.ttf PingFangSC-Light.ttf PingFangSC-Regular.ttf PingFangSC-Medium.ttf PingFangSC-Semibold.ttf PingFangSC-Bold.ttf PingFangSC-Heavy.ttf; do
                 touch "/product/fonts/$f"
@@ -156,6 +170,60 @@ fi
 
 if [ "$MNT_OK" -ne 1 ]; then
     echo "ERROR: magic-mount /product/fonts failed; keeping stock fonts untouched"
+    exit 0
+fi
+
+# Mirror /system/fonts with tmpfs Magic Mount so Skia/Flutter resolves SFProText-VF.ttf
+# and PingFangSC-*.ttf under /system/fonts/ (matching stock /system/fonts/MiSans*.ttf symlinks).
+SMNT_OK=0
+SMIRROR=/dev/.kpad_sf_orig
+rm -rf "$SMIRROR" 2>/dev/null
+mkdir -p "$SMIRROR"
+if mount --bind /system/fonts "$SMIRROR"; then
+    make_private "$SMIRROR"
+    spriv_rc=$?
+    if [ "$spriv_rc" -eq 0 ] && mount -t tmpfs -o mode=0755,size=16m tmpfs /system/fonts; then
+        chcon u:object_r:system_file:s0 /system/fonts 2>/dev/null
+        for f in "$SMIRROR"/*; do
+            [ -e "$f" ] || [ -L "$f" ] || continue
+            base=${f##*/}
+            if [ -L "$f" ]; then
+                ln -s "$(readlink "$f")" "/system/fonts/$base"
+                chcon -h u:object_r:system_file:s0 "/system/fonts/$base" 2>/dev/null
+            elif [ -d "$f" ]; then
+                mkdir -p "/system/fonts/$base"
+                chmod 0755 "/system/fonts/$base"
+                chcon u:object_r:system_file:s0 "/system/fonts/$base" 2>/dev/null
+                mount --bind "$f" "/system/fonts/$base"
+            else
+                touch "/system/fonts/$base"
+                chmod 0644 "/system/fonts/$base"
+                chcon u:object_r:system_file:s0 "/system/fonts/$base" 2>/dev/null
+                mount --bind "$f" "/system/fonts/$base"
+            fi
+        done
+        for f in SFProText-VF.ttf PingFangSC-Thin.ttf PingFangSC-Light.ttf PingFangSC-Regular.ttf PingFangSC-Medium.ttf PingFangSC-Semibold.ttf PingFangSC-Bold.ttf PingFangSC-Heavy.ttf; do
+            rm -f "/system/fonts/$f"
+            ln -s "/product/fonts/$f" "/system/fonts/$f"
+            chcon -h u:object_r:system_file:s0 "/system/fonts/$f" 2>/dev/null
+        done
+        umount -l "$SMIRROR" 2>/dev/null
+        rmdir "$SMIRROR" 2>/dev/null
+        mount -o remount,ro /system/fonts 2>/dev/null
+        if [ -r /system/fonts/SFProText-VF.ttf ] && [ -r /system/fonts/PingFangSC-Semibold.ttf ] && [ -r /system/fonts/Roboto-Regular.ttf ] && [ -L /system/fonts/MiSansVF.ttf ]; then
+            SMNT_OK=1
+            echo "tmpfs magic-mount /system/fonts ok"
+        fi
+    else
+        echo "tmpfs /system/fonts mount failed spriv_rc=$spriv_rc"
+        umount -l "$SMIRROR" 2>/dev/null
+        rmdir "$SMIRROR" 2>/dev/null
+    fi
+fi
+
+if [ "$SMNT_OK" -ne 1 ]; then
+    echo "ERROR: magic-mount /system/fonts failed; rolling back /product/fonts"
+    umount -l /product/fonts 2>/dev/null
     exit 0
 fi
 
