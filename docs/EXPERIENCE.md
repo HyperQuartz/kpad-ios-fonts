@@ -638,3 +638,9 @@ KPAD_HYOS: report round=0 slots=0 cellshift=0/0
 - **问题现象**：v1.2.0 仅在 `/product/fonts/` 下通过 `tmpfs` Magic Mount 挂载 `SFProText-VF.ttf` 与 7 个 `PingFangSC-*.ttf`，未同步在 `/system/fonts/` 建立指向 `/product/fonts/` 的符号链接；导致 `com.miui.home`（Flutter/Skia `SkFontMgr_Android`）按 `/system/fonts/` 查找字体时 `ENOENT`，桌面及抽屉图标标签全部不可见（`skia: primarytypefaceWeight -1.000000`）。
 - **根治方案**：在 `module/post-fs-data.sh` 中对 `/system/fonts/` 同步执行 `tmpfs` Magic Mount：保留原厂全部 206 个字体文件与 24 个符号链接（含 `MiSansVF.ttf -> /product/fonts/MiSansVF.ttf`），并补充 `SFProText-VF.ttf` 与 `PingFangSC-{Thin,Light,Regular,Medium,Semibold,Bold,Heavy}.ttf` 共 8 个指向 `/product/fonts/` 的符号链接；若 `/system/fonts/` 挂载失败则自动回滚 `/product/fonts/` 并保持原厂字体不变。
 
+## 20. v1.2.2 SF Pro 纵向边界盒修复（2026-12-06）
+
+- **问题现象**：`SF-Pro.ttf` 内置 8,517 个私有区（PUA）SF Symbols 图标字形（`.large` 字形 `head.yMin=-1291, yMax=2939`，总高比 `2.065`，原厂 `MiSans` 为 `1.326`）。Android `TextView` 默认 `includeFontPadding=true`，导致控制中心与通知中心所有 `SFProText-VF.ttf` 文本行框被拉高约 56%，通知中心大时间 `big_time` 偏移至 `top=-45`（高度 `279 px`）、`date_time` 高度 `78 px`、控制中心日期 `normal_control_center_date_view` 高度 `81 px`。
+- **修复方案**：在 `scripts/prepare_fonts.py` 的 `instantiateVariableFont(opsz=17)` 之后通过 `BytesIO` 重载（规避内存 `gvar` 懒加载 `KeyError: 'emspace'`）并调用 `fontTools.subset.Subsetter` 剔除 PUA SF Symbols（保留 `U+F8FF` 及全部 1,764 个标准 Unicode 字形、`wdth`/`wght` 可变轴与 GSUB/GPOS 特性）；`SFProText-VF.ttf` 边界收敛至 `head=(-612, 1960)`（总高比 `1.256`），体积 `2,543,572` 字节；并在 `scripts/build_zip.py` 增加 `bbox_ratio < 1.4`、`ymax_ratio < 1.1` 与 `file_size > 1_000_000` 断言。
+- **验证结果**：真机重启后 `dumpsys` 实测 `big_time` 恢复至 `73,95-423,266`（高度 `171 px`）、`date_time` 高度 `46 px`、`normal_control_center_date_view` 高度 `50 px`。
+

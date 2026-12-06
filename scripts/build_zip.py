@@ -101,6 +101,14 @@ def verify_zip(zip_path):
         with TTFont(io.BytesIO(zf.read("files/fonts/SFProText-VF.ttf")), lazy=True) as sf:
             axes = [a.axisTag for a in sf["fvar"].axes]
             assert axes == ["wdth", "wght"], f"SFPro axes={axes}"
+            sf_size = infos["files/fonts/SFProText-VF.ttf"].file_size
+            assert sf_size > 1_000_000, f"SFPro size={sf_size} <= 1000000"
+            head = sf["head"]
+            upm = head.unitsPerEm
+            bbox_ratio = (head.yMax - head.yMin) / upm
+            ymax_ratio = head.yMax / upm
+            assert bbox_ratio < 1.4, f"SFPro head bbox_ratio={bbox_ratio:.3f} >= 1.4"
+            assert ymax_ratio < 1.1, f"SFPro head ymax_ratio={ymax_ratio:.3f} >= 1.1"
         for wname, exp_w, exp_fs, exp_mac in [
             ("Thin", 200, 0x40, 0),
             ("Light", 300, 0x40, 0),

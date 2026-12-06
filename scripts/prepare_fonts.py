@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Extract and pin the variable fonts used by the HyperOS font module."""
 import hashlib
+import io
 import os
 
+from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -26,8 +28,36 @@ def describe(font, label):
     cjk = sum(1 for cp in cmap if 0x4E00 <= cp <= 0x9FFF)
     axes = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue)
             for a in font["fvar"].axes] if "fvar" in font else []
+    head = font["head"]
+    upm = head.unitsPerEm
+    bbox_ratio = (head.yMax - head.yMin) / upm
     print(f"[{label}] family={name.getDebugName(1)!r} ps={name.getDebugName(6)!r} "
-          f"glyphs={len(font.getGlyphOrder())} cmap={len(cmap)} cjk={cjk} axes={axes}")
+          f"glyphs={len(font.getGlyphOrder())} cmap={len(cmap)} cjk={cjk} axes={axes} "
+          f"head=({head.yMin},{head.yMax}) ratio={bbox_ratio:.3f}")
+
+
+def strip_pua_sf_symbols(font):
+    """Strip PUA SF Symbols (.large/.medium/.small) so head.yMin/yMax stay normal on Android."""
+    cmap = font.getBestCmap()
+    keep_unicodes = [
+        cp for cp in cmap
+        if not ((0xE000 <= cp <= 0xF8FF and cp != 0xF8FF) or (0xF0000 <= cp <= 0x10FFFF))
+    ]
+    opts = Options()
+    opts.layout_features = ["*"]
+    opts.name_IDs = ["*"]
+    opts.name_legacy = True
+    opts.name_languages = ["*"]
+    opts.glyph_names = True
+    opts.notdef_outline = True
+    opts.hinting = True
+    opts.recalc_bounds = True
+    opts.recalc_timestamp = False
+    opts.drop_tables = []
+
+    subsetter = Subsetter(options=opts)
+    subsetter.populate(unicodes=keep_unicodes)
+    subsetter.subset(font)
 
 
 def rename_sfpro(font):
@@ -104,11 +134,18 @@ def main():
     sf = TTFont(sf_src)
     describe(sf, "SF Pro before")
     sf = instantiateVariableFont(sf, {"opsz": 17}, inplace=False)
-    describe(sf, "SF Pro after")
+    buf = io.BytesIO()
+    sf.save(buf)
+    buf.seek(0)
+    sf.close()
+    sf = TTFont(buf)
+    strip_pua_sf_symbols(sf)
     rename_sfpro(sf)
-    describe(sf, "SF Pro renamed")
     sf_out = os.path.join(OUT, "SFProText-VF.ttf")
     sf.save(sf_out)
+    sf.close()
+    with TTFont(sf_out, lazy=True) as chk:
+        describe(chk, "SF Pro after")
     print("saved", sf_out, os.path.getsize(sf_out), sha256(sf_out))
 
 

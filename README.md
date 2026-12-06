@@ -6,7 +6,7 @@
 
 西文与数字采用 **SF Pro Text VF**（保留 `wght` + `wdth`），中文采用 **苹方 SC**（`200–900` 全 7 档字重），通过 `tmpfs` Magic Mount 无劫持注入 `/product/fonts`，原生适配 Android 视图、WebView 与 HyperOS 桌面（Flutter/Skia）。
 
-![Version](https://img.shields.io/badge/version-v1.2.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.2-blue)
 ![Platform](https://img.shields.io/badge/HyperOS-4%20(Android%2016)-orange)
 ![Mount](https://img.shields.io/badge/Systemless-tmpfs%20magic--mount-green)
 ![Root](https://img.shields.io/badge/Root-SukiSU%20%2F%20KernelSU-lightgrey)
@@ -30,7 +30,7 @@
 ## ✨ 已实现功能
 
 ### 1. 中英混排双字体精确配对
-- **西文 & 数字**：使用从可变字体提取的 **SF Pro Text VF**（固定 `opsz=17`，同时保留 `wght` 字重轴与 `wdth` 字宽轴），覆盖 `sans-serif`、`sans-serif-condensed` 等西文主字体族（保留 `sans-serif-condensed` 的 `wdth` 压缩轴）。
+- **西文 & 数字**：使用从可变字体提取的 **SF Pro Text VF**（固定 `opsz=17`，保留 `wght` 字重轴与 `wdth` 字宽轴，并剔除 PUA SF Symbols 图标字形使 `head` 纵向边界比收敛至 `1.256`，避免通知中心/控制中心时间行框溢出），覆盖 `sans-serif`、`sans-serif-condensed` 等西文主字体族（保留 `sans-serif-condensed` 的 `wdth` 压缩轴）。
 - **中文（简体）**：使用 **苹方 SC** 全 7 档静态字重（`200–900`），并统一校准 `OS/2.fsSelection` 与 `head.macStyle`：
   - `Thin (200)` · `Light (300)` · `Regular (400)` · `Medium (500)` · `Semibold (600)` · `Bold (700)` · `Heavy (900)`
 
@@ -52,16 +52,16 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 
 ## 📦 安装使用
 
-前往 [Releases (v1.2.0)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v1.2.0) 下载 `kpad-ios-fonts-v1.2.0.zip` 与 `install.sh`：
+前往 [Releases (v1.2.2)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v1.2.2) 下载 `kpad-ios-fonts-v1.2.2.zip` 与 `install.sh`：
 
 - **方式一：电脑端一键刷入**（需连接 `adb` 且已授权 Root）
   ```bash
   bash install.sh
   ```
 - **方式二：手机端直接刷入**
-  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v1.2.0.zip` 并重启，或命令行执行：
+  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v1.2.2.zip` 并重启，或命令行执行：
   ```sh
-  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v1.2.0.zip
+  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v1.2.2.zip
   reboot
   ```
 
@@ -105,4 +105,4 @@ testweb/test.html    WebView 300–700 字重渲染验证页面
    python scripts/patch_xmls.py
    python scripts/build_zip.py
    ```
-   输出产物位于 `dist/kpad-ios-fonts-v1.2.0.zip`。
+   输出产物位于 `dist/kpad-ios-fonts-v1.2.2.zip`。
