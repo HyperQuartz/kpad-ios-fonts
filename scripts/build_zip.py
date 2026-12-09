@@ -137,8 +137,10 @@ def main():
                 raise SystemExit(f"missing required file: {src_path}")
             info = zipfile.ZipInfo.from_file(src_path, rel)
             info.external_attr = (mode & 0o7777) << 16
-            with open(src_path, "rb") as fh:
-                zf.writestr(info, fh.read())
+            data = src_path.read_bytes()
+            if rel.endswith(".sh"):
+                data = data.replace(b"\r\n", b"\n")
+            zf.writestr(info, data)
     h = hashlib.sha256()
     with open(OUT, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):

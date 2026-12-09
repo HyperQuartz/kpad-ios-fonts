@@ -123,7 +123,7 @@ MIRROR=/dev/.kpad_pf_orig
 if [ "$OVL_READY" -eq 1 ]; then
     rm -rf "$MIRROR" 2>/dev/null
     mkdir -p "$MIRROR"
-    if mount --bind /product/fonts "$MIRROR"; then
+    if mount --rbind /product/fonts "$MIRROR" 2>/dev/null || mount --bind /product/fonts "$MIRROR"; then
         make_private "$MIRROR"
         priv_rc=$?
         if [ "$priv_rc" -eq 0 ] && mount -t tmpfs -o mode=0755,size=16m tmpfs /product/fonts; then
@@ -139,7 +139,7 @@ if [ "$OVL_READY" -eq 1 ]; then
                     mkdir -p "/product/fonts/$base"
                     chmod 0755 "/product/fonts/$base"
                     chcon u:object_r:system_file:s0 "/product/fonts/$base" 2>/dev/null
-                    mount --bind "$f" "/product/fonts/$base"
+                    mount --rbind "$f" "/product/fonts/$base" 2>/dev/null || mount --bind "$f" "/product/fonts/$base"
                 else
                     touch "/product/fonts/$base"
                     chmod 0644 "/product/fonts/$base"
@@ -156,7 +156,7 @@ if [ "$OVL_READY" -eq 1 ]; then
             umount -l "$MIRROR" 2>/dev/null
             rmdir "$MIRROR" 2>/dev/null
             mount -o remount,ro /product/fonts 2>/dev/null
-            if [ -r /product/fonts/SFProText-VF.ttf ] && [ -r /product/fonts/PingFangSC-Regular.ttf ] && [ -r /product/fonts/MiSansArabicVF.ttf ]; then
+            if [ -s /product/fonts/SFProText-VF.ttf ] && [ -s /product/fonts/PingFangSC-Regular.ttf ] && [ -s /product/fonts/MiSansArabicVF.ttf ]; then
                 MNT_OK=1
                 echo "tmpfs magic-mount /product/fonts ok"
             fi
@@ -179,7 +179,7 @@ SMNT_OK=0
 SMIRROR=/dev/.kpad_sf_orig
 rm -rf "$SMIRROR" 2>/dev/null
 mkdir -p "$SMIRROR"
-if mount --bind /system/fonts "$SMIRROR"; then
+if mount --rbind /system/fonts "$SMIRROR" 2>/dev/null || mount --bind /system/fonts "$SMIRROR"; then
     make_private "$SMIRROR"
     spriv_rc=$?
     if [ "$spriv_rc" -eq 0 ] && mount -t tmpfs -o mode=0755,size=16m tmpfs /system/fonts; then
@@ -194,7 +194,7 @@ if mount --bind /system/fonts "$SMIRROR"; then
                 mkdir -p "/system/fonts/$base"
                 chmod 0755 "/system/fonts/$base"
                 chcon u:object_r:system_file:s0 "/system/fonts/$base" 2>/dev/null
-                mount --bind "$f" "/system/fonts/$base"
+                mount --rbind "$f" "/system/fonts/$base" 2>/dev/null || mount --bind "$f" "/system/fonts/$base"
             else
                 touch "/system/fonts/$base"
                 chmod 0644 "/system/fonts/$base"
@@ -210,7 +210,7 @@ if mount --bind /system/fonts "$SMIRROR"; then
         umount -l "$SMIRROR" 2>/dev/null
         rmdir "$SMIRROR" 2>/dev/null
         mount -o remount,ro /system/fonts 2>/dev/null
-        if [ -r /system/fonts/SFProText-VF.ttf ] && [ -r /system/fonts/PingFangSC-Semibold.ttf ] && [ -r /system/fonts/Roboto-Regular.ttf ] && [ -L /system/fonts/MiSansVF.ttf ]; then
+        if [ -s /system/fonts/SFProText-VF.ttf ] && [ -s /system/fonts/PingFangSC-Semibold.ttf ] && [ -s /system/fonts/Roboto-Regular.ttf ] && [ -L /system/fonts/MiSansVF.ttf ]; then
             SMNT_OK=1
             echo "tmpfs magic-mount /system/fonts ok"
         fi

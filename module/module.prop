@@ -1,6 +1,6 @@
 id=kpad_ios_fonts
 name=KPad iPadOS Fonts
-version=v1.2.2
-versionCode=122
+version=v2.0.0
+versionCode=200
 author=local
-description=SF Pro Text VF (Latin, wght+wdth) + PingFang SC (7 weights 200-900: Classic 300-600 + UI 200/700/850) for HyperOS 4 / Android 16. Mounted via systemless tmpfs magic-mount on /product/fonts + /system/fonts symlinks (zero slot hijacking); disable and reboot to restore MiSans.
+description=HyperOS 4 (Android 16) iPadOS 系统级字体改造：SF Pro Text VF（保留 wght+wdth，已剔除 PUA 溢出字形）+ 苹方 SC 全 7 档字重（200–900）；使用递归 tmpfs Magic Mount 无劫持注入 /product/fonts 与 /system/fonts 符号链接，全面适配桌面 Flutter/Skia、状态栏及 WebView。

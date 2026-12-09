@@ -6,7 +6,7 @@
 
 西文与数字采用 **SF Pro Text VF**（保留 `wght` + `wdth`），中文采用 **苹方 SC**（`200–900` 全 7 档字重），通过 `tmpfs` Magic Mount 无劫持注入 `/product/fonts`，原生适配 Android 视图、WebView 与 HyperOS 桌面（Flutter/Skia）。
 
-![Version](https://img.shields.io/badge/version-v1.2.2-blue)
+![Version](https://img.shields.io/badge/version-v2.0.0-blue)
 ![Platform](https://img.shields.io/badge/HyperOS-4%20(Android%2016)-orange)
 ![Mount](https://img.shields.io/badge/Systemless-tmpfs%20magic--mount-green)
 ![Root](https://img.shields.io/badge/Root-SukiSU%20%2F%20KernelSU-lightgrey)
@@ -42,7 +42,7 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 ### 3. 零槽位劫持与 Systemless 挂载
 - **不改系统分区**：通过 `post-fs-data.sh` 使用 `tmpfs` Magic Mount 接管 `/product/fonts/`（避免 `/data` fscrypt 下 `overlayfs` 报 `EINVAL`），并将修补后的 XML 挂载到 `/system_ext/etc/` 与 `/product/etc/`。
 - **零冷门槽位劫持**：`v1.2.0` 起直接使用独立文件名 `PingFangSC-*.ttf` 与 `SFProText-VF.ttf`，不再借用 `MiSansLaoVF.ttf`、`AndroidClock.ttf` 或 `RobotoStatic-Regular.ttf` 等系统槽位。
-- **一键无痕卸载**：禁用或卸载模块并重启后，`uninstall.sh` 自动清理暂存区并恢复 `/data/system/fonts/theme_webview/` 主题软链，系统完整还原为原厂 MiSans。
+- **v2.0.0 挂载安全加固**：`post-fs-data.sh` 采用递归 `mount --rbind` 与 `[ -s ]` 非空文件校验，防止多模块同时挂载时出现 0 字节文件失效。
 
 ### 4. WebView 与主题链兼容
 - 自动修正 `/data/system/fonts/theme_webview/` 软链指向修补后的 `hyper_fonts.xml` / `hyper_font_fallback.xml`，确保系统 WebView 与内置浏览器同步生效。
@@ -52,16 +52,16 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 
 ## 📦 安装使用
 
-前往 [Releases (v1.2.2)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v1.2.2) 下载 `kpad-ios-fonts-v1.2.2.zip` 与 `install.sh`：
+前往 [Releases (v2.0.0)](https://github.com/MakeHyperLikeIos/kpad-ios-fonts/releases/tag/v2.0.0) 下载 `kpad-ios-fonts-v2.0.0.zip` 与 `install.sh`：
 
 - **方式一：电脑端一键刷入**（需连接 `adb` 且已授权 Root）
   ```bash
   bash install.sh
   ```
 - **方式二：手机端直接刷入**
-  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v1.2.2.zip` 并重启，或命令行执行：
+  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v2.0.0.zip` 并重启，或命令行执行：
   ```sh
-  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v1.2.2.zip
+  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v2.0.0.zip
   reboot
   ```
 
@@ -75,6 +75,20 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 adb shell "cat /data/local/tmp/kpad_ios_fonts_boot.log"          # 所有 font bind / xml bind 应为 rc=0
 adb shell "grep -c 'family name=\"mipro-' /system_ext/etc/hyper_fonts.xml"   # 应输出 4
 ```
+
+---
+
+## 🧩 MakeHyperLikeIos 全家桶联动生态
+
+本系列共 5 个原生模块专为 **REDMI K Pad 2（HyperOS 4 / Android 16）** 协同设计，互不冲突；可前往组织主页 [MakeHyperLikeIos/.github](https://github.com/MakeHyperLikeIos/.github) 使用 `install-all.sh` 一键联装：
+
+| 模块 | 版本 | 负责范围与联动说明 |
+|---|---|---|
+| [kpad-ipados-grid](https://github.com/MakeHyperLikeIos/kpad-ipados-grid) | `v2.0.0` | 横屏 `6×5` 居中收拢、竖屏 `5×6`、Dock 高度/间距/同心圆角、抽屉箭头隐藏、标签 `12 dp / w600` |
+| [kpad-ios-glass](https://github.com/MakeHyperLikeIos/kpad-ios-glass) | `v2.0.0` | iPadOS 26 Liquid Glass 原生着色器（锁屏/控制中心/通知中心 HWUI + 桌面 Dock/文件夹 HyOS Vulkan） |
+| **[kpad-ios-fonts](https://github.com/MakeHyperLikeIos/kpad-ios-fonts)** | `v2.0.0` | **（当前仓库）** SF Pro Text VF + 苹方 SC 全 7 档字重（为 `grid` 桌面标签与 `statusbar` 时间提供 `Semibold 600` 字体源） |
+| [kpad-ios-statusbar](https://github.com/MakeHyperLikeIos/kpad-ios-statusbar) | `v2.0.0` | iOS 圆角胶囊电池 + 115 个同轴 SF Symbols 状态栏图标 + `Semibold 600` 时钟/日期 |
+| [kpad-wallpaper-crop](https://github.com/MakeHyperLikeIos/kpad-wallpaper-crop) | `v2.0.0` | 竖屏 `1880×3008` 原生分辨率壁纸、横竖屏独立焦点/缩放与 `12 ms` 旋转零跳变 |
 
 ---
 
@@ -105,4 +119,4 @@ testweb/test.html    WebView 300–700 字重渲染验证页面
    python scripts/patch_xmls.py
    python scripts/build_zip.py
    ```
-   输出产物位于 `dist/kpad-ios-fonts-v1.2.2.zip`。
+   输出产物位于 `dist/kpad-ios-fonts-v2.0.0.zip`。
