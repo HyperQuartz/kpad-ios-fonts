@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <fonts-modification version="1">
     <family customizationType="new-locale-family" operation="prepend" lang="en">
-        <font supportedAxes="wght,wdth" postScriptName="SFPro-Regular">SFProText-VF.ttf</font>
+        <font supportedAxes="wght,wdth,opsz" postScriptName="SFPro-Regular">SFProText-VF.ttf</font>
     </family>
     <family customizationType="new-locale-family" operation="prepend" lang="zh-Hans">
         <font weight="200" style="normal" postScriptName="MiSansVF">PingFangSC-Thin.ttf</font>

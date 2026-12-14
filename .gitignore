@@ -2,7 +2,8 @@
 .mimosa/
 build/
 dist/
-src/
+src/*
+!src/kpad_xml_patcher.cpp
 backup-*/
 *.ttf
 *.ttc

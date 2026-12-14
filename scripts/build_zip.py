@@ -5,6 +5,7 @@ import io
 import os
 from pathlib import Path
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -12,6 +13,50 @@ REPO = Path(__file__).resolve().parent.parent
 MODULE_DIR = REPO / "module"
 ETC_DIR = REPO / "build" / "etc" if (REPO / "build" / "etc").exists() else REPO / "etc"
 FONTS_DIR = REPO / "build" / "fonts"
+PATCHER_SRC = REPO / "src" / "kpad_xml_patcher.cpp"
+PATCHER_BIN = REPO / "build" / "bin" / "kpad_xml_patcher"
+
+
+def build_xml_patcher():
+    """Cross-compile the zero-dependency arm64 XML patcher via Android NDK."""
+    if PATCHER_BIN.is_file() and PATCHER_BIN.stat().st_mtime >= PATCHER_SRC.stat().st_mtime:
+        return
+    ndk_roots = sorted((Path(r"D:\Harness\Android\Sdk\ndk")).glob("*"), reverse=True)
+    ndk_env = os.environ.get("ANDROID_NDK_HOME") or os.environ.get("NDK_ROOT")
+    if ndk_env:
+        ndk_roots.insert(0, Path(ndk_env))
+    clang = None
+    for root in ndk_roots:
+        for host in ("windows-x86_64", "linux-x86_64"):
+            cand = root / "toolchains" / "llvm" / "prebuilt" / host / "bin" / "aarch64-linux-android35-clang++.cmd"
+            cand_nix = cand.with_suffix("")
+            if cand.is_file():
+                clang = cand
+                break
+            if cand_nix.is_file():
+                clang = cand_nix
+                break
+        if clang:
+            break
+    if not clang:
+        raise SystemExit("Android NDK aarch64-linux-android35-clang++ not found")
+    PATCHER_BIN.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        str(clang),
+        "-O2",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-s",
+        "-static-libstdc++",
+        "-Wl,-z,max-page-size=16384",
+        str(PATCHER_SRC),
+        "-o",
+        str(PATCHER_BIN),
+    ]
+    subprocess.run(cmd, check=True)
+    print(f"built: {PATCHER_BIN} ({PATCHER_BIN.stat().st_size} bytes)")
 
 
 def read_version():
@@ -28,6 +73,12 @@ FILES = [
     ("post-fs-data.sh", MODULE_DIR / "post-fs-data.sh", 0o755),
     ("uninstall.sh", MODULE_DIR / "uninstall.sh", 0o755),
     ("files/fonts/SFProText-VF.ttf", FONTS_DIR / "SFProText-VF.ttf", 0o644),
+    ("files/fonts/MiSansRCF.ttf", FONTS_DIR / "MiSansRCF.ttf", 0o644),
+    ("files/fonts/AndroidClock.ttf", FONTS_DIR / "AndroidClock.ttf", 0o644),
+    ("files/fonts/SFMono-Regular.otf", FONTS_DIR / "SFMono-Regular.otf", 0o644),
+    ("files/fonts/SFMono-Medium.otf", FONTS_DIR / "SFMono-Medium.otf", 0o644),
+    ("files/fonts/SFMono-Semibold.otf", FONTS_DIR / "SFMono-Semibold.otf", 0o644),
+    ("files/fonts/SFMono-Bold.otf", FONTS_DIR / "SFMono-Bold.otf", 0o644),
     ("files/fonts/PingFangSC-Thin.ttf", FONTS_DIR / "PingFangSC-Thin.ttf", 0o644),
     ("files/fonts/PingFangSC-Light.ttf", FONTS_DIR / "PingFangSC-Light.ttf", 0o644),
     ("files/fonts/PingFangSC-Regular.ttf", FONTS_DIR / "PingFangSC-Regular.ttf", 0o644),
@@ -41,6 +92,7 @@ FILES = [
     ("files/etc/miui_font_fallback.xml", ETC_DIR / "miui_font_fallback.xml", 0o644),
     ("files/etc/mi_fonts_customization.xml", ETC_DIR / "mi_fonts_customization.xml", 0o644),
     ("files/etc/misans_variable_fonts.xml", ETC_DIR / "misans_variable_fonts.xml", 0o644),
+    ("bin/kpad_xml_patcher", PATCHER_BIN, 0o755),
 ]
 
 
@@ -51,16 +103,16 @@ def verify_zip(zip_path):
         "mipro-regular", "mipro-medium", "mipro-demibold", "mipro-semibold",
         "mipro-bold", "mipro-heavy",
     }
-    forbidden = ("MiSansVF_Overlay.ttf", "MiSansLaoVF.ttf", "AndroidClock.ttf", "RobotoStatic-Regular.ttf")
+    forbidden = ("MiSansVF_Overlay.ttf", "MiSansLaoVF.ttf", "RobotoStatic-Regular.ttf")
     with zipfile.ZipFile(zip_path, "r") as zf:
         infos = {i.filename: i for i in zf.infolist()}
-        for script in ("post-fs-data.sh", "uninstall.sh"):
+        for script in ("post-fs-data.sh", "uninstall.sh", "bin/kpad_xml_patcher"):
             mode = (infos[script].external_attr >> 16) & 0o777
             assert mode == 0o755, f"{script} mode={oct(mode)} != 0o755"
         packaged_fonts = {
             name.split("files/fonts/", 1)[1]
             for name in infos
-            if name.startswith("files/fonts/") and name.endswith(".ttf")
+            if name.startswith("files/fonts/") and (name.endswith(".ttf") or name.endswith(".otf"))
         }
         xml_names = [
             "hyper_fonts.xml", "hyper_font_fallback.xml",
@@ -89,7 +141,7 @@ def verify_zip(zip_path):
                         assert t in packaged_fonts, f"{xn}: missing packaged font {t} in {fname or lang}"
                         if t == "SFProText-VF.ttf":
                             for ax in font.findall("axis"):
-                                assert ax.get("tag") in {"wght", "wdth"}, f"{xn}: bad axis {ax.get('tag')} on SFPro"
+                                assert ax.get("tag") in {"wght", "wdth", "opsz"}, f"{xn}: bad axis {ax.get('tag')} on SFPro"
             if xn != "misans_variable_fonts.xml" and any(n.startswith("mipro-") for n in fam_names):
                 missing = expected_mipro - fam_names
                 assert not missing, f"{xn}: missing mipro families {missing}"
@@ -100,7 +152,11 @@ def verify_zip(zip_path):
             return
         with TTFont(io.BytesIO(zf.read("files/fonts/SFProText-VF.ttf")), lazy=True) as sf:
             axes = [a.axisTag for a in sf["fvar"].axes]
-            assert axes == ["wdth", "wght"], f"SFPro axes={axes}"
+            assert axes == ["wdth", "opsz", "wght"], f"SFPro axes={axes}"
+            opsz_ax = next(a for a in sf["fvar"].axes if a.axisTag == "opsz")
+            assert (opsz_ax.minValue, opsz_ax.defaultValue, opsz_ax.maxValue) == (17.0, 17.0, 28.0), (
+                f"SFPro opsz={(opsz_ax.minValue, opsz_ax.defaultValue, opsz_ax.maxValue)}"
+            )
             sf_size = infos["files/fonts/SFProText-VF.ttf"].file_size
             assert sf_size > 1_000_000, f"SFPro size={sf_size} <= 1000000"
             head = sf["head"]
@@ -109,6 +165,25 @@ def verify_zip(zip_path):
             ymax_ratio = head.yMax / upm
             assert bbox_ratio < 1.4, f"SFPro head bbox_ratio={bbox_ratio:.3f} >= 1.4"
             assert ymax_ratio < 1.1, f"SFPro head ymax_ratio={ymax_ratio:.3f} >= 1.1"
+        with TTFont(io.BytesIO(zf.read("files/fonts/MiSansRCF.ttf")), lazy=True) as rcf:
+            rcf_axes = [a.axisTag for a in rcf["fvar"].axes]
+            assert rcf_axes == ["wght", "wdth", "HGHT"], f"MiSansRCF axes={rcf_axes}"
+            rcf_size = infos["files/fonts/MiSansRCF.ttf"].file_size
+            assert rcf_size > 5000, f"MiSansRCF size={rcf_size} <= 5000"
+            rcf_cmap = rcf.getBestCmap()
+            expected_rcf = {0x20: "space", 0x3A: "colon"}
+            for i_d, d_name in enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]):
+                expected_rcf[0x30 + i_d] = d_name
+            for cp, exp_gn in expected_rcf.items():
+                assert rcf_cmap.get(cp) == exp_gn, f"MiSansRCF cmap[{hex(cp)}]={rcf_cmap.get(cp)} != {exp_gn}"
+        with TTFont(io.BytesIO(zf.read("files/fonts/AndroidClock.ttf")), lazy=True) as ac:
+            ac_cm = ac.getBestCmap()
+            ac_advs = {ac["hmtx"][ac_cm[0x30 + i]][0] for i in range(10)}
+            assert len(ac_advs) == 1, f"AndroidClock tnum widths={ac_advs}"
+        with TTFont(io.BytesIO(zf.read("files/fonts/SFMono-Regular.otf")), lazy=True) as sm:
+            sm_cm = sm.getBestCmap()
+            sm_advs = {sm["hmtx"][sm_cm[c]][0] for c in list(range(0x30, 0x3A)) + list(range(0x41, 0x5B))}
+            assert len(sm_advs) == 1, f"SFMono-Regular widths={sm_advs}"
         for wname, exp_w, exp_fs, exp_mac in [
             ("Thin", 200, 0x40, 0),
             ("Light", 300, 0x40, 0),
@@ -130,6 +205,7 @@ def verify_zip(zip_path):
 
 
 def main():
+    build_xml_patcher()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for rel, src_path, mode in FILES:

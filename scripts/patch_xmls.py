@@ -45,7 +45,7 @@ LABEL_FAMILIES = [
 def set_vf(font, filename, ps, keep_wdth=False):
     font.text = filename
     font.set("postScriptName", ps)
-    font.set("supportedAxes", "wght,wdth" if keep_wdth else "wght")
+    font.set("supportedAxes", "wght,wdth,opsz" if keep_wdth else "wght,opsz")
     font.attrib.pop("index", None)
 
 
@@ -155,17 +155,38 @@ def ensure_label_families(root):
         existing_families.add(family_name)
 
 
+def ensure_monospace_sfmono(root):
+    """Map monospace family to Apple SF Mono (400/500/600/700)."""
+    mono = find_family(root, name="monospace")
+    if mono is None:
+        return
+    for font in list(mono.findall("font")):
+        mono.remove(font)
+    for weight, ps, slot in [
+        ("400", "SFMono-Regular", "SFMono-Regular.otf"),
+        ("500", "SFMono-Medium", "SFMono-Medium.otf"),
+        ("600", "SFMono-Semibold", "SFMono-Semibold.otf"),
+        ("700", "SFMono-Bold", "SFMono-Bold.otf"),
+    ]:
+        f = ET.SubElement(
+            mono,
+            "font",
+            {"weight": weight, "style": "normal", "postScriptName": ps},
+        )
+        f.text = slot
+
+
 def normalize_axes(root):
-    """Standard 100-900 VF axes for SF Pro (keeping wght,wdth and stripping unsupported axes); static PingFang has no axes."""
+    """Standard 100-900 VF axes for SF Pro (keeping wght,wdth,opsz); static PingFang has no axes."""
     for family in root.findall("family"):
         is_condensed = (family.get("name") or "") == "sans-serif-condensed"
         for font in family.findall("font"):
             filename = (font.text or "").strip()
             weight = font.get("weight")
             if filename == SF_FILE:
-                font.set("supportedAxes", "wght,wdth")
+                font.set("supportedAxes", "wght,wdth,opsz")
                 for axis in list(font.findall("axis")):
-                    if axis.get("tag") not in {"wght", "wdth"}:
+                    if axis.get("tag") not in {"wght", "wdth", "opsz"}:
                         font.remove(axis)
                 if weight:
                     try:
@@ -210,6 +231,7 @@ def patch_hyper(root):
     ensure_misans_family(root)
     ensure_misans_aliases(root)
     ensure_label_families(root)
+    ensure_monospace_sfmono(root)
     normalize_axes(root)
     return counts
 
@@ -230,6 +252,7 @@ def patch_miui(root):
     ensure_misans_family(root)
     ensure_misans_aliases(root)
     ensure_label_families(root)
+    ensure_monospace_sfmono(root)
     normalize_axes(root)
     return counts
 
