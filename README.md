@@ -6,7 +6,7 @@
 
 西文与数字采用 **SF Pro Text VF**（保留 `wght` + `wdth`），中文采用 **苹方 SC**（`200–900` 全 7 档字重），通过 `tmpfs` Magic Mount 无劫持注入 `/product/fonts`，原生适配 Android 视图、WebView 与 HyperOS 桌面（Flutter/Skia）。
 
-![Version](https://img.shields.io/badge/version-v2.0.0-blue)
+![Version](https://img.shields.io/badge/version-v2.4.1-blue)
 ![Platform](https://img.shields.io/badge/HyperOS-4%20(Android%2016)-orange)
 ![Mount](https://img.shields.io/badge/Systemless-tmpfs%20magic--mount-green)
 ![Root](https://img.shields.io/badge/Root-SukiSU%20%2F%20KernelSU-lightgrey)
@@ -52,16 +52,16 @@ HyperOS 4 桌面与部分系统应用直接通过 Skia 按名称查找 `MiSans` 
 
 ## 📦 安装使用
 
-前往 [Releases (v2.0.0)](https://github.com/HyperQuartz/kpad-ios-fonts/releases/tag/v2.0.0) 下载 `kpad-ios-fonts-v2.0.0.zip` 与 `install.sh`：
+前往 [Releases (v2.4.1)](https://github.com/HyperQuartz/kpad-ios-fonts/releases/tag/v2.4.1) 下载 `kpad-ios-fonts-v2.4.1.zip` 与 `install.sh`：
 
 - **方式一：电脑端一键刷入**（需连接 `adb` 且已授权 Root）
   ```bash
   bash install.sh
   ```
 - **方式二：手机端直接刷入**
-  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v2.0.0.zip` 并重启，或命令行执行：
+  在 SukiSU / KernelSU 管理器中直接安装 `kpad-ios-fonts-v2.4.1.zip` 并重启，或命令行执行：
   ```sh
-  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v2.0.0.zip
+  /data/adb/ksud module install /sdcard/Download/kpad-ios-fonts-v2.4.1.zip
   reboot
   ```
 
@@ -84,11 +84,11 @@ adb shell "grep -c 'family name=\"mipro-' /system_ext/etc/hyper_fonts.xml"   # �
 
 | 模块 | 版本 | 负责范围与联动说明 |
 |---|---|---|
-| [kpad-ipados-grid](https://github.com/HyperQuartz/kpad-ipados-grid) | `v2.0.0` | 横屏 `6×5` 居中收拢、竖屏 `5×6`、Dock 高度/间距/同心圆角、抽屉箭头隐藏、标签 `12 dp / w600` |
-| [kpad-ios-glass](https://github.com/HyperQuartz/kpad-ios-glass) | `v2.0.0` | iPadOS 26 Liquid Glass 原生着色器（锁屏/控制中心/通知中心 HWUI + 桌面 Dock/文件夹 HyOS Vulkan） |
-| **[kpad-ios-fonts](https://github.com/HyperQuartz/kpad-ios-fonts)** | `v2.0.0` | **（当前仓库）** SF Pro Text VF + 苹方 SC 全 7 档字重（为 `grid` 桌面标签与 `statusbar` 时间提供 `Semibold 600` 字体源） |
-| [kpad-ios-statusbar](https://github.com/HyperQuartz/kpad-ios-statusbar) | `v2.0.0` | iOS 圆角胶囊电池 + 115 个同轴 SF Symbols 状态栏图标 + `Semibold 600` 时钟/日期 |
-| [kpad-wallpaper-crop](https://github.com/HyperQuartz/kpad-wallpaper-crop) | `v2.0.0` | 竖屏 `1880×3008` 原生分辨率壁纸、横竖屏独立焦点/缩放与 `12 ms` 旋转零跳变 |
+| [kpad-ipados-grid](https://github.com/HyperQuartz/kpad-ipados-grid) | `v2.5.5` | 横屏 `6×5` 居中收拢、竖屏 `5×6`、Dock 高度/间距/同心圆角、抽屉箭头隐藏、标签 `12 dp / w600` |
+| [kpad-ios-glass](https://github.com/HyperQuartz/kpad-ios-glass) | `v2.6.1` | iPadOS 26 Liquid Glass 原生着色器（锁屏/控制中心/通知中心 HWUI + 桌面 Dock/文件夹 HyOS Vulkan） |
+| **[kpad-ios-fonts](https://github.com/HyperQuartz/kpad-ios-fonts)** | `v2.4.1` | **（当前仓库）** SF Pro Text VF（`opsz`/`tnum`）+ 苹方 SC 全 7 档字重 + SF Mono + 原生 OTA 动态 XML 修补器（广播 `debug.kpad.suite.fonts` 与 `debug.kpad.fonts.ready`） |
+| [kpad-ios-statusbar](https://github.com/HyperQuartz/kpad-ios-statusbar) | `v2.5.1` | iOS 圆角胶囊电池 + 状态栏/控制中心全套 SF Symbols + `Semibold 600` 时钟/日期与控制中心排版 + `30 dp` 侧边距 |
+| [kpad-wallpaper-crop](https://github.com/HyperQuartz/kpad-wallpaper-crop) | `v2.1.0` | 竖屏 `1880×3008` 原生分辨率壁纸、横竖屏独立焦点/缩放与 `12 ms` 旋转零跳变 |
 
 ---
 
@@ -119,4 +119,4 @@ testweb/test.html    WebView 300–700 字重渲染验证页面
    python scripts/patch_xmls.py
    python scripts/build_zip.py
    ```
-   输出产物位于 `dist/kpad-ios-fonts-v2.0.0.zip`。
+   输出产物位于 `dist/kpad-ios-fonts-v2.4.1.zip`。

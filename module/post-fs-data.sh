@@ -269,6 +269,7 @@ fi
 
 if [ "$MNT_OK" -ne 1 ]; then
     echo "ERROR: magic-mount /product/fonts failed; keeping stock fonts untouched"
+    setprop debug.kpad.fonts.ready 0
     exit 0
 fi
 
@@ -337,6 +338,7 @@ fi
 if [ "$SMNT_OK" -ne 1 ]; then
     echo "ERROR: magic-mount /system/fonts failed; rolling back /product/fonts"
     umount -l /product/fonts 2>/dev/null
+    setprop debug.kpad.fonts.ready 0
     exit 0
 fi
 
@@ -385,6 +387,10 @@ if [ -d "$TD" ] && [ -f "$OVL/PingFangSC-Regular.ttf" ]; then
         echo "theme font bind $f rc=$?"
     done
 fi
+
+MOD_VER=$(sed -n 's/^version=//p' "$MODDIR/module.prop" 2>/dev/null | head -n 1)
+setprop debug.kpad.suite.fonts "${MOD_VER:-v2.4.1}"
+setprop debug.kpad.fonts.ready 1
 
 read -r T1 _ < /proc/uptime 2>/dev/null || T1=0
 echo "=== done (uptime ${T0}s -> ${T1}s) ==="

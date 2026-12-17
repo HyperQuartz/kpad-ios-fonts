@@ -1,6 +1,6 @@
 id=kpad_ios_fonts
 name=KPad iPadOS Fonts
-version=v2.4.0
-versionCode=20400
+version=v2.4.1
+versionCode=20401
 author=local
 description=HyperOS 4 (Android 16) iPadOS 系统级字体改造：SF Pro Text VF（保留 wght+wdth，已剔除 PUA 溢出字形）+ 苹方 SC 全 7 档字重（200–900）；使用递归 tmpfs Magic Mount 无劫持注入 /product/fonts 与 /system/fonts 符号链接，全面适配桌面 Flutter/Skia、状态栏及 WebView。

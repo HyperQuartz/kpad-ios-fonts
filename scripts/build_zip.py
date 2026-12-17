@@ -19,7 +19,10 @@ PATCHER_BIN = REPO / "build" / "bin" / "kpad_xml_patcher"
 
 def build_xml_patcher():
     """Cross-compile the zero-dependency arm64 XML patcher via Android NDK."""
-    if PATCHER_BIN.is_file() and PATCHER_BIN.stat().st_mtime >= PATCHER_SRC.stat().st_mtime:
+    if (
+        PATCHER_BIN.is_file()
+        and PATCHER_BIN.stat().st_mtime >= max(PATCHER_SRC.stat().st_mtime, Path(__file__).stat().st_mtime)
+    ):
         return
     ndk_roots = sorted((Path(r"D:\Harness\Android\Sdk\ndk")).glob("*"), reverse=True)
     ndk_env = os.environ.get("ANDROID_NDK_HOME") or os.environ.get("NDK_ROOT")
@@ -43,19 +46,38 @@ def build_xml_patcher():
     PATCHER_BIN.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         str(clang),
-        "-O2",
+        "-Os",
+        "-flto=thin",
         "-std=c++17",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-fvisibility=hidden",
+        "-ffunction-sections",
+        "-fdata-sections",
         "-Wall",
         "-Wextra",
         "-Werror",
         "-s",
         "-static-libstdc++",
+        "-Wl,--gc-sections",
+        "-Wl,--icf=safe",
         "-Wl,-z,max-page-size=16384",
         str(PATCHER_SRC),
         "-o",
         str(PATCHER_BIN),
     ]
     subprocess.run(cmd, check=True)
+    llvm_strip = clang.parent / ("llvm-strip.exe" if os.name == "nt" else "llvm-strip")
+    if llvm_strip.is_file():
+        subprocess.run([str(llvm_strip), "--strip-all", str(PATCHER_BIN)], check=True)
+    llvm_readelf = clang.parent / ("llvm-readelf.exe" if os.name == "nt" else "llvm-readelf")
+    if llvm_readelf.is_file():
+        out = subprocess.check_output([str(llvm_readelf), "-l", str(PATCHER_BIN)], text=True)
+        for line in out.splitlines():
+            if "LOAD" in line:
+                align_str = line.strip().split()[-1]
+                if align_str.startswith("0x") and int(align_str, 16) < 0x4000:
+                    raise SystemExit(f"ELF 16KiB alignment check failed: {line}")
     print(f"built: {PATCHER_BIN} ({PATCHER_BIN.stat().st_size} bytes)")
 
 
